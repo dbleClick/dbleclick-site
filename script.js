@@ -1,19 +1,13 @@
-// Toggle mobile navigation
-const navToggle = document.querySelector(".nav-toggle");
-const navMenu = document.getElementById("nav-menu");
-navToggle.addEventListener("click", () => {
-    navMenu.classList.toggle("open");
-});
-// Show a success message when forms are submitted
-function handleFormSubmission(formId, successId) {
-    const form = document.getElementById(formId);
-    const successMessage = document.getElementById(successId);
-    form.addEventListener("submit", () => {
-        successMessage.hidden = false;
-    });
-}
+"use strict";
 document.addEventListener("DOMContentLoaded", () => {
-    document.getElementById("year").textContent = new Date().getFullYear();
-    handleFormSubmission("leadForm", "leadSuccess");
-    handleFormSubmission("contactForm", "contactSuccess");
+    const toggle = document.querySelector(".nav-toggle");
+    const menu = document.getElementById("nav-menu");
+    if (toggle && menu) {
+        toggle.addEventListener("click", () => {
+            const open = menu.classList.toggle("open");
+            toggle.setAttribute("aria-expanded", String(open));
+        });
+    }
+    const year = document.getElementById("year");
+    if (year) year.textContent = String(new Date().getFullYear());
 });

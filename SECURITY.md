@@ -1,0 +1,20 @@
+# Security baseline and release gates
+
+The static public site must not collect credentials, payments or confidential files. Email links are not secure document delivery. Never place secrets, client records or private business documents in this public repository or static hosting root.
+
+## Hosting
+Configure HTTPS redirects and HSTS after HTTPS is verified; use a host-level Content-Security-Policy equivalent to the HTML policy plus frame-ancestors 'none', X-Content-Type-Options: nosniff, Referrer-Policy: strict-origin-when-cross-origin, and Permissions-Policy: camera=(), microphone=(), geolocation=(). Verify actual HTTP responses on the production domain. Do not assume HTML meta tags implement these HTTP-only controls. Restrict publishing to intended public assets; disable debug output and directory listings.
+
+## Backend release requirements
+- Store secrets in server-side secret management; validate required environment variables at startup; never expose private keys in client bundles or logs. Scan all branches and Git history with a secret scanner; rotate exposed keys and revoke old credentials. Enable secret scanning/push protection where supported.
+- Use managed authentication, MFA for administrators, secure HttpOnly/Secure/SameSite session cookies where applicable, CSRF protection, session expiry/revocation, and login throttling. If storing passwords directly, use Argon2id with unique salts. Never hide a route as a substitute for authorization.
+- Deny access by default on every API and database operation. Enforce tenant membership and role server-side; use database row-level security and private storage; test two separate users and organizations for cross-tenant isolation. Admin keys remain server-only.
+- Validate request schemas, sizes and types server-side; use parameterized database queries, context-appropriate output encoding, and sanitized rich text where needed. Avoid unsafe HTML rendering. Set bounded rate limits on login, forms, API, uploads, checkout and AI requests using a shared server-side store. Use exact allowed CORS origins and never wildcard credentialed requests.
+- Resolve product prices, discounts, currency and tax server-side from trusted records; require bounded positive integer quantities; reject invalid or inactive products. Enforce coupon eligibility, expiry and redemption limits atomically. Do not trust client totals.
+- Use hosted payment checkout; verify signed webhooks using the raw body, reconcile amount/currency/order with provider records, deduplicate events and make fulfillment idempotent. Never activate a license based on a browser redirect or unverified payment status.
+- Store uploads privately in quarantine; validate file signatures and decode images, restrict type, size and dimensions, scan for malware, reject active content such as SVG unless safely processed, randomize names, and authorize downloads. Serve with safe content types and disposition.
+- Treat AI inputs and retrieved content as untrusted. Keep secrets out of prompts; enforce authorization outside the model, restrict tools and retrieval by tenant, require approval for consequential actions, validate outputs, limit usage, and test prompt injection and data exfiltration.
+- Maintain dependency lockfiles and automated vulnerability scanning; remove unused packages/routes; review public files, backups, source maps and debug endpoints. Use least-privilege database credentials, encrypted backups, audit logging and tested restores.
+
+## Release verification
+Run secret scanning across full history; dependency and static analysis; authorization, input validation, XSS, CSRF, CORS, rate-limit, checkout tampering, duplicate webhook, coupon concurrency, malicious upload and prompt-injection tests as applicable. Verify production headers and configuration in staging before release. Document findings privately, remediate critical/high findings, and retest. Do not claim a passed audit unless evidence exists. Features without implemented and tested controls must remain disabled.
